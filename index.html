@@ -59,6 +59,9 @@
     .glass-btn,.action,.primary,.map-tools button,.mode,.maptype{transition:transform .18s ease,filter .18s ease,border-color .18s ease,background .18s ease}
     .glass-btn:active,.action:active,.primary:active,.map-tools button:active{transform:scale(.97)}
     .panel{overscroll-behavior:contain}
+    .panel-start-dock{display:none;position:sticky;bottom:-13px;margin:14px -13px -13px;padding:12px 13px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(13,20,35,.82),rgba(13,20,35,.99) 24%);backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:5}
+    .panel-start-dock.visible{display:block}
+    .panel-start-btn{width:100%;min-height:54px;font-size:15px;box-shadow:0 8px 26px rgba(73,217,200,.18)}
     .field input{font-size:14px;min-height:48px}
     .primary{min-height:48px}
     .action,.mode,.maptype{min-height:42px}
@@ -75,7 +78,7 @@
     body.navigating .nav-banner{display:flex}
     /* A cinematic, gently tilted camera treatment while guidance is active. */
     #map{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease;will-change:transform}
-    body.navigating #map{transform:perspective(1300px) rotateX(5deg) scale(1.075);transform-origin:50% 58%;filter:saturate(1.08) contrast(1.025)}
+    body.navigating #map{filter:saturate(1.08) contrast(1.025)}
     body.navigating .leaflet-control-attribution{opacity:.55}
     .map-tools button.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 2px #4de2d022,var(--shadow)}
     .panel.collapsed{height:62px;overflow:hidden}
@@ -109,7 +112,7 @@
       .navbox b{font-size:12px}
       .navbox small{font-size:9px}
       .nav-meta{font-size:9px}
-      body.navigating #map{transform:perspective(900px) rotateX(4deg) scale(1.055);transform-origin:50% 56%}
+      body.navigating #map{filter:saturate(1.08) contrast(1.025)}
       .panel{padding-bottom:max(13px,env(safe-area-inset-bottom))}
       .bottom{bottom:calc(54vh + 18px)}
       .panel.collapsed~.bottom{bottom:85px}
@@ -196,10 +199,80 @@
       .topbar{top:9px;left:9px;right:9px}.brand{padding:7px 10px;border-radius:15px;gap:8px}.brand b{font-size:15px}.brand small{font-size:8px}.logo{width:34px;height:34px;border-radius:11px}.top-actions{gap:5px}.top-actions .glass-btn{padding:9px 10px;font-size:9px;border-radius:12px}
       .panel{bottom:9px;right:9px;left:9px;top:auto;width:auto;max-height:56vh;padding:14px;border-radius:23px;background:rgba(255,255,255,.97)}.panel.collapsed{height:61px}.panel-head{margin-bottom:10px}.panel-head h2{font-size:14px}
       .map-tools{top:62px;left:9px;gap:7px}.map-tools button{width:39px;height:39px;border-radius:13px}.bottom{bottom:calc(56vh + 17px);left:9px;right:9px}.panel.collapsed~.bottom{bottom:83px}.speedbox{padding:9px 12px;border-radius:15px}.speedbox b{font-size:22px}.navbox{width:min(64vw,300px);max-width:64vw;min-width:0;padding:10px 12px;border-radius:15px}.navbox b{font-size:12px}.navbox small{font-size:9px}.nav-meta{font-size:9px}.nav-banner{top:57px;max-width:calc(100vw - 120px);padding:8px 11px}.toast{top:57px;max-width:calc(100vw - 28px);white-space:normal;text-align:center}
-      body.navigating #map{transform:perspective(900px) rotateX(4deg) scale(1.055);transform-origin:50% 56%}
+      body.navigating #map{filter:saturate(1.08) contrast(1.025)}
     }
     @media(max-width:390px){.brand small{display:none}.top-actions #shareBtn{display:none}.modes{gap:4px}.mode{font-size:9px}.nearby{gap:5px}.navbox{width:60vw;max-width:60vw}}
     @media(orientation:landscape) and (max-height:560px){.panel{top:64px;bottom:8px;right:9px;left:auto;width:min(350px,42vw);max-height:none}.topbar{top:7px}.map-tools{top:62px}.bottom{bottom:9px}.nav-banner{top:8px}.panel.collapsed{height:55px}}
+
+
+    /* NAVA live navigation screen — full-screen turn-by-turn guidance */
+    .drive-screen{position:fixed;inset:0;z-index:1100;display:none;pointer-events:none;direction:rtl}
+    body.navigating .drive-screen{display:block}
+    body.navigating .topbar,body.navigating .panel,body.navigating .bottom,
+    body.navigating .map-tools,body.navigating .nav-banner{display:none!important}
+    body.navigating #map{transform:none!important;filter:saturate(1.04) contrast(1.02)}
+    .drive-top{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
+    .drive-round{pointer-events:auto;flex:0 0 46px;width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.97);color:#24464a;border:1px solid #e4eeea;box-shadow:0 8px 24px rgba(20,55,52,.16);font-size:25px;font-weight:500;display:grid;place-items:center}
+    .drive-turn-card{pointer-events:auto;flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:12px 15px;min-height:76px;border-radius:22px;background:linear-gradient(115deg,rgba(8,145,119,.97),rgba(17,117,166,.96));color:#fff;box-shadow:0 14px 36px rgba(10,91,90,.25);border:1px solid rgba(255,255,255,.24)}
+    .drive-turn-icon{width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:rgba(255,255,255,.17);display:grid;place-items:center}
+    .drive-turn-icon svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .drive-turn-copy{display:flex;flex-direction:column;min-width:0;gap:1px}
+    .drive-turn-copy small{font-size:11px;color:#d9fff4;font-weight:700}
+    .drive-turn-copy strong{font-size:17px;line-height:1.55;font-weight:900;white-space:normal}
+    .drive-turn-copy span{font-size:10px;color:#d7f4ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .drive-center-hint{position:absolute;top:112px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:30px;background:rgba(255,255,255,.91);color:#41615f;border:1px solid #e2ece8;box-shadow:0 6px 20px rgba(20,55,52,.11);font-size:10px;font-weight:800;white-space:nowrap}
+    .drive-live-dot{width:7px;height:7px;border-radius:50%;background:#0ab58f;box-shadow:0 0 0 4px #0ab58f22}
+    .drive-bottom{pointer-events:auto;position:absolute;left:14px;right:14px;bottom:max(13px,env(safe-area-inset-bottom));padding:15px 16px 13px;border-radius:25px;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.98);box-shadow:0 18px 55px rgba(24,56,56,.2);backdrop-filter:blur(20px);color:#244348}
+    .drive-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#526c6b;margin-bottom:8px}
+    .drive-progress{height:6px;border-radius:20px;background:#e8f0ed;overflow:hidden}
+    .drive-progress i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#0db795,#428de9);transition:width .4s ease}
+    .drive-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
+    .drive-stats>div{min-width:0;text-align:center;padding:8px 3px;border-radius:15px;background:linear-gradient(145deg,#f1faf6,#f3f6ff);border:1px solid #e9f0ed}
+    .drive-stats strong{display:block;font-size:22px;line-height:1.4;color:#078d78;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .drive-stats small{font-size:9px;color:#81918e;font-weight:700}
+    .drive-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}
+    .drive-actions button{min-height:43px;border-radius:13px;background:#edf7f3;border:1px solid #dceee7;color:#287065;font-size:10px;font-weight:800;padding:8px 5px}
+    .drive-actions button span{font-size:14px;margin-left:3px}
+    .drive-actions .drive-end{background:linear-gradient(105deg,#f16c73,#e94e63);border-color:#e94e63;color:#fff;box-shadow:0 7px 18px rgba(229,78,99,.2)}
+    .nava-user-arrow{width:46px!important;height:46px!important;border-radius:50%;background:transparent;border:0}
+    .nava-user-arrow .arrow-halo{position:absolute;inset:0;border-radius:50%;background:rgba(38,133,242,.16);animation:navPulse 1.8s ease-out infinite}
+    .nava-user-arrow .arrow-core{position:absolute;inset:7px;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,var(--nav-arrow,#3b9cff),#1764df);box-shadow:0 4px 14px rgba(10,65,150,.4);display:grid;place-items:center}
+    .nava-user-arrow svg{width:23px;height:23px;fill:#fff;filter:drop-shadow(0 1px 2px #164c9b)}
+    @keyframes navPulse{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+    body.navigating .leaflet-control-attribution{opacity:.42}
+    @media(min-width:900px){
+      .drive-top{left:50%;right:auto;width:min(760px,calc(100vw - 48px));transform:translateX(-50%);top:22px}
+      .drive-bottom{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100vw - 48px));bottom:22px;padding:17px 20px}
+      .drive-center-hint{top:120px}
+      .drive-turn-card{min-height:84px}
+    }
+    @media(max-width:520px){
+      .drive-top{top:max(9px,env(safe-area-inset-top));left:9px;right:9px;gap:6px}
+      .drive-round{flex-basis:40px;width:40px;height:40px;border-radius:14px;font-size:22px}
+      .drive-turn-card{min-height:70px;padding:9px 10px;gap:9px;border-radius:18px}
+      .drive-turn-icon{width:40px;height:40px;flex-basis:40px;border-radius:13px}
+      .drive-turn-icon svg{width:29px;height:29px}
+      .drive-turn-copy strong{font-size:14px}
+      .drive-turn-copy small{font-size:10px}
+      .drive-turn-copy span{font-size:9px}
+      .drive-center-hint{top:91px;font-size:9px}
+      .drive-bottom{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:12px 11px 10px;border-radius:21px}
+      .drive-stats{gap:5px;margin:10px 0}
+      .drive-stats strong{font-size:19px}
+      .drive-stats small{font-size:8px}
+      .drive-actions{gap:5px}
+      .drive-actions button{font-size:9px;min-height:41px}
+    }
+    @media(orientation:landscape) and (max-height:560px){
+      .drive-top{top:6px;left:8px;right:8px;width:auto;transform:none}
+      .drive-turn-card{min-height:58px;padding:6px 10px}
+      .drive-turn-icon{width:36px;height:36px;flex-basis:36px}
+      .drive-center-hint{top:72px}
+      .drive-bottom{left:8px;right:8px;bottom:7px;width:auto;transform:none;padding:8px 12px}
+      .drive-stats{margin:6px 0;grid-template-columns:repeat(3,1fr)}
+      .drive-stats strong{font-size:17px}
+      .drive-actions button{min-height:34px}
+    }
 
   </style>
 </head>
@@ -226,7 +299,7 @@
     <div class="stats"><div class="stat"><b id="distance">—</b><small>مسافت</small></div><div class="stat"><b id="duration">—</b><small>زمان تخمینی</small></div><div class="stat"><b id="arrival">—</b><small>سرعت فعلی</small></div></div>
     <div class="section-title"><span>مسیرهای پیشنهادی</span><span id="routeCount">—</span></div>
     <div id="routeList"></div>
-    <div class="row" style="margin-top:9px"><button class="action" id="startNav">▶ شروع راهنما</button><button class="action" id="savePlace">☆ ذخیره مقصد</button></div>
+    <div class="row" style="margin-top:9px"><button class="action" id="savePlace">☆ ذخیره مقصد</button></div>
     <div class="row" style="margin-top:7px"><button class="action" id="stopNav">■ پایان راهنما</button><button class="action" id="speakBtn">🔊 تکرار راهنما</button></div>
   </div>
   <div class="section-title"><span>اطراف من</span><span>جست‌وجوی سریع</span></div>
@@ -240,8 +313,45 @@
   <div class="section-title"><span>نوع نقشه</span><span>تغییر لایه</span></div>
   <div class="maptypes"><button class="maptype active" data-map="normal">نقشه معمولی</button><button class="maptype" data-map="dark">نقشه تاریک</button><button class="maptype" data-map="satellite">ماهواره‌ای</button></div>
   <p style="font-size:9px;color:#71819b;line-height:1.9;margin:14px 2px 2px">NAVA از داده‌های نقشه آزاد استفاده می‌کند. زمان‌ها تخمینی‌اند و به ترافیک زنده متصل نیستند. برای عملکرد بهتر، دسترسی مکان‌یابی را فعال کن.</p>
+  <div class="panel-start-dock" id="panelStartDock"><button class="primary panel-start-btn" id="startNav">▶ شروع مسیریابی</button></div>
 </div>
 <div class="bottom"><div class="speedbox"><b id="speed">0</b> <span style="font-size:10px;color:#91a0b8">km/h</span><small>سرعت GPS · محدودیت سرعت: نامشخص</small></div><div class="navbox" id="navbox"><b id="navInstruction">راهنما آماده است</b><small id="navSub">برای شروع، راهنما را فعال کن</small><div class="nav-progress"><i id="navProgress"></i></div><div class="nav-meta"><span id="navRemaining">مسافت باقی‌مانده: —</span><span id="navPercent">۰٪</span></div></div></div>
+
+<div class="drive-screen" id="driveScreen" aria-live="polite">
+  <div class="drive-top">
+    <button class="drive-round" id="driveClose" aria-label="خروج از راهنما" title="پایان مسیریابی">×</button>
+    <div class="drive-turn-card">
+      <div class="drive-turn-icon" id="driveTurnIcon">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 39V17c0-6 4-10 10-10h4M30 13l8-6 0 0 0 0" /></svg>
+      </div>
+      <div class="drive-turn-copy">
+        <small id="driveTurnDistance">در حال دریافت موقعیت…</small>
+        <strong id="driveInstruction">مسیر را دنبال کن</strong>
+        <span id="driveStreet">راهنمای زنده NAVA</span>
+      </div>
+    </div>
+    <button class="drive-round" id="driveSound" title="تکرار راهنمای صوتی" aria-label="تکرار راهنمای صوتی">◖))</button>
+  </div>
+  <div class="drive-center-hint"><span class="drive-live-dot"></span><span id="driveModeLabel">راهنمای خودرو</span></div>
+  <div class="drive-bottom">
+    <div class="drive-progress-head">
+      <span id="driveRemaining">تا مقصد: —</span>
+      <span id="drivePercent">۰٪</span>
+    </div>
+    <div class="drive-progress"><i id="driveProgress"></i></div>
+    <div class="drive-stats">
+      <div><strong id="driveSpeed">0</strong><small>km/h · سرعت فعلی</small></div>
+      <div><strong id="driveEta">—</strong><small>زمان باقی‌مانده</small></div>
+      <div><strong id="driveDistance">—</strong><small>مسافت باقی‌مانده</small></div>
+    </div>
+    <div class="drive-actions">
+      <button id="driveRecenter"><span>◎</span> موقعیت من</button>
+      <button id="driveRepeat"><span>◖))</span> تکرار راهنما</button>
+      <button class="drive-end" id="driveEnd">پایان مسیریابی</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="modal-card"><h3 id="modalTitle">مکان‌های ذخیره‌شده</h3><div id="modalBody"></div><div class="row"><button class="action" id="closeModal">بستن</button></div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -254,6 +364,7 @@
   const serviceCfg = CFG.services || {};
   const colorCfg = CFG.colors || {};
   const gpsCfg = CFG.gps || {};
+  const navCfg = CFG.navigation || {};
   const appCfg = CFG.app || {};
   const setText = (selector, value) => { const el=document.querySelector(selector); if(el && value != null) el.textContent=value; };
   document.title = appCfg.pageTitle || document.title;
@@ -267,6 +378,7 @@
   if(colorCfg.panel) rootStyle.setProperty('--panel',colorCfg.panel);
   if(colorCfg.text) rootStyle.setProperty('--text',colorCfg.text);
   if(colorCfg.muted) rootStyle.setProperty('--muted',colorCfg.muted);
+  if(navCfg.arrowColor) rootStyle.setProperty('--nav-arrow',navCfg.arrowColor);
   const iconCfg=CFG.icons || {};
   for(const [id,key] of [['locBtn','locate'],['zoomIn','zoomIn'],['zoomOut','zoomOut'],['followBtn','follow'],['fullBtn','fullscreen']]){const el=$(id);if(el && iconCfg[key]){const svg=el.querySelector('svg');if(!svg)el.textContent=iconCfg[key];}}
   const center=mapCfg.initialCenter || [35.7,51.4];
@@ -277,6 +389,7 @@
   let activeMap=mapCfg.defaultLayer || 'normal'; if(!layers[activeMap]) activeMap='normal'; layers[activeMap].addTo(map);
   document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('active',b.dataset.map===activeMap));
   let fromPoint=null,toPoint=null,fromMarker=null,toMarker=null,routeLayers=[],routes=[],selectedRoute=0,mode='car',pickMode=null,watchId=null,lastPosition=null,currentSpeed=0,navigating=false,navTimer=null,stepIndex=0,trafficOn=false;
+  let routeProgress=0,followPosition=true,navMarker=null,currentHeading=0,previousFix=null,lastAnnouncedStep=-1,distanceToTurn=0;
   let favorites=JSON.parse(localStorage.getItem('nava_favorites')||'[]');
   let history=JSON.parse(localStorage.getItem('nava_history')||'[]');
   let poiLayer=L.layerGroup().addTo(map);
@@ -359,46 +472,128 @@
         routes=[{coords:shape,distance:d.trip.summary.length*1000,duration:d.trip.summary.time,steps:d.trip.legs[0].maneuvers.map(m=>({name:m.instruction||'ادامه مسیر',distance:m.length*1000,duration:m.time})),source:'Valhalla'}];
       }
       if(!routes.length)throw Error('empty');
-      selectedRoute=0;drawRoutes();showRouteInfo();$('results').style.display='block';
+      selectedRoute=0;drawRoutes();showRouteInfo();$('results').style.display='block';$('panelStartDock').classList.add('visible');
       history.unshift({from:$('from').value,to:$('to').value,mode,date:new Date().toLocaleString('fa-IR')});history=history.slice(0,20);localStorage.setItem('nava_history',JSON.stringify(history));
       map.fitBounds(L.latLngBounds(routes[0].coords),{padding:[50,50]});
     }catch(e){console.error(e);toast('محاسبه مسیر ناموفق بود؛ سرویس عمومی ممکن است موقتاً قطع باشد')}
     finally{$('routeBtn').textContent='پیدا کردن بهترین مسیر';$('routeBtn').disabled=false}
   }
   function decodePolyline(str,precision){let index=0,lat=0,lng=0,coordinates=[],factor=Math.pow(10,precision);while(index<str.length){let result=1,shift=0,b;do{b=str.charCodeAt(index++)-63-1;result+=b<<shift;shift+=5}while(b>=0x1f);lat+=(result&1)?~(result>>1):(result>>1);result=1;shift=0;do{b=str.charCodeAt(index++)-63-1;result+=(b&0x1f)<<shift;shift+=5}while(b>=0x1f);lng+=(result&1)?~(result>>1):(result>>1);coordinates.push([lat/factor,lng/factor])}return coordinates}
-  function clearRoutes(){routeLayers.forEach(l=>map.removeLayer(l));routeLayers=[];routes=[];$('results').style.display='none'}
+  function clearRoutes(){routeLayers.forEach(l=>map.removeLayer(l));routeLayers=[];routes=[];$('results').style.display='none';$('panelStartDock').classList.remove('visible')}
   function drawRoutes(){routes.forEach((r,i)=>{let l=L.polyline(r.coords,{color:i===selectedRoute?(CFG.routing?.routeColor || colorCfg.route || '#0aa88f'):(colorCfg.alternateRoute || '#9aa9ad'),weight:i===selectedRoute?(CFG.routing?.selectedRouteWidth ?? 8):(CFG.routing?.alternateRouteWidth ?? 4),opacity:i===selectedRoute?(CFG.routing?.selectedRouteOpacity ?? 1):(CFG.routing?.alternateRouteOpacity ?? .58),lineCap:'round',lineJoin:'round'}).addTo(map);l.on('click',()=>{selectedRoute=i;drawRoutes();showRouteInfo()});routeLayers.push(l)})}
   function fmtDist(m){return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m'}
   function fmtTime(s){let m=Math.round(s/60);return m<60?m+' دقیقه':Math.floor(m/60)+' ساعت و '+m%60+' دقیقه'}
-  function showRouteInfo(){let r=routes[selectedRoute];$('distance').textContent=fmtDist(r.distance);$('duration').textContent=fmtTime(r.duration);$('arrival').textContent=Math.round(currentSpeed)+' km/h';$('routeCount').textContent=routes.length+' مسیر';$('routeList').innerHTML='';routes.forEach((x,i)=>{let b=document.createElement('button');b.className='route-card '+(i===selectedRoute?'selected':'');b.innerHTML=`<span><b>${i===0?'مسیر پیشنهادی':`مسیر جایگزین ${i}`}</b><small>${fmtDist(x.distance)} · ${fmtTime(x.duration)}</small></span><b>${i===selectedRoute?'✓':'›'}</b>`;b.onclick=()=>{selectedRoute=i;drawRoutes();showRouteInfo()};$('routeList').appendChild(b)})}
+  function showRouteInfo(){let r=routes[selectedRoute];$('distance').textContent=fmtDist(r.distance);$('duration').textContent=fmtTime(r.duration);$('arrival').textContent=Math.round(currentSpeed)+' km/h';$('routeCount').textContent=routes.length+' مسیر';$('routeList').innerHTML='';routes.forEach((x,i)=>{let b=document.createElement('button');b.className='route-card '+(i===selectedRoute?'selected':'');b.innerHTML=`<span><b>${i===0?'مسیر پیشنهادی':`مسیر جایگزین ${i}`}</b><small>${fmtDist(x.distance)} · ${fmtTime(x.duration)}</small></span><b>${i===selectedRoute?'✓':'›'}</b>`;b.onclick=()=>{selectedRoute=i;drawRoutes();showRouteInfo();$('panelStartDock').classList.add('visible')};$('routeList').appendChild(b)})}
   $('startNav').onclick=()=>{
     if(!routes.length)return;
-    navigating=true;stepIndex=0;routeProgress=0;followPosition=true;
+    navigating=true;stepIndex=0;routeProgress=0;followPosition=true;lastAnnouncedStep=-1;
     document.body.classList.add('navigating');
     $('followBtn').classList.add('active');
     $('navbox').style.display='block';
-    if(window.innerWidth<=700)$('panel').classList.add('collapsed');
-    const r=routes[selectedRoute];
-    if(r?.coords?.length){map.setView(r.coords[0],Math.max(map.getZoom(),16),{animate:true});}
-    speakCurrent();if(!watchId)startWatch();toast('راهنمای مسیر فعال شد · دوربین دنبال‌کننده روشن است')
+    $('panel').classList.add('collapsed');
+    $('driveScreen').setAttribute('aria-hidden','false');
+    $('driveModeLabel').textContent=mode==='foot'?'راهنمای پیاده‌روی':mode==='bike'?'راهنمای دوچرخه':'راهنمای خودرو';
+    $('driveInstruction').textContent='در حال آماده‌سازی راهنما…';
+    $('driveTurnDistance').textContent='در حال دریافت موقعیت GPS';
+    $('driveStreet').textContent=$('to').value || 'مقصد انتخاب‌شده';
+    if(lastPosition){
+      ensureNavMarker(lastPosition);
+      map.setView(lastPosition,Math.max(map.getZoom(),navCfg.followZoom ?? 17),{animate:true});
+    }else if(routes[selectedRoute]?.coords?.length){
+      // Until a real GPS fix arrives, center the route start but do not draw a fake user arrow.
+      const first=routes[selectedRoute].coords[0];
+      map.setView(first,navCfg.followZoom ?? 17,{animate:true});
+      $('driveTurnDistance').textContent='منتظر دریافت موقعیت GPS';
+    }
+    setTimeout(()=>map.invalidateSize(),120);
+    if(watchId===null)startWatch();
+    if(lastPosition)updateNavigationProgress();
+    lastAnnouncedStep=stepIndex;
+    speakCurrent();
+    toast('راهنمای زنده فعال شد');
   };
-  $('stopNav').onclick=()=>{
+  function stopNavigation(){
     navigating=false;document.body.classList.remove('navigating');
+    $('panel').classList.remove('collapsed');
     $('navbox').style.display='none';$('followBtn').classList.remove('active');
     $('navProgress').style.width='0%';$('navPercent').textContent='۰٪';
-    if(navTimer)clearInterval(navTimer);toast('راهنما متوقف شد')
+    if(navTimer)clearInterval(navTimer);
+    if(navMarker){map.removeLayer(navMarker);navMarker=null}
+    setTimeout(()=>map.invalidateSize(),500);
+    toast('راهنمای مسیر متوقف شد');
+  }
+  $('stopNav').onclick=stopNavigation;
+  $('driveEnd').onclick=stopNavigation;
+  $('driveClose').onclick=stopNavigation;
+  $('driveSound').onclick=()=>speakCurrent();
+  $('driveRepeat').onclick=()=>speakCurrent();
+  $('driveRecenter').onclick=()=>{
+    followPosition=true;$('followBtn').classList.add('active');
+    if(lastPosition)map.panTo(lastPosition,{animate:true});
   };
   $('speakBtn').onclick=speakCurrent;
-  function speakCurrent(){let steps=routes[selectedRoute]?.steps||[];if(!steps.length){toast('راهنمای مرحله‌ای برای این مسیر موجود نیست');return}let s=steps[Math.min(stepIndex,steps.length-1)];let text=s.maneuver?.instruction||s.name||s.instruction||'به مسیر ادامه بده';$('navInstruction').textContent=text;$('navSub').textContent=`مرحله ${Math.min(stepIndex+1,steps.length)} از ${steps.length}`;if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';u.rate=1;speechSynthesis.speak(u)}}
+  function renderTurnIcon(s){
+    const mod=s?.maneuver?.modifier||'';
+    const type=s?.maneuver?.type||'';
+    let path='M24 40V8 M14 18l10-10 10 10';
+    if(mod.includes('left'))path='M39 39V26c0-7-5-12-12-12H9 M20 4 9 14l11 10';
+    else if(mod.includes('right'))path='M9 39V26c0-7 5-12 12-12h12 M24 4l10 10-10 10';
+    else if(mod==='uturn'||type==='uturn')path='M34 38V21c0-8-4-12-10-12s-10 4-10 12v4 M7 18l7 8 7-8';
+    else if(type==='roundabout'||type==='rotary')path='M24 39V31c-10 0-15-6-15-13S15 5 24 5s15 6 15 13 M31 11l8 7-8 7';
+    $('driveTurnIcon').innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+  function stepInstruction(s){
+    if(!s)return 'مسیر را ادامه بده';
+    if(s.maneuver?.instruction)return s.maneuver.instruction;
+    if(s.instruction)return s.instruction;
+    if(s.name && !s.maneuver)return s.name;
+    const mod=s.maneuver?.modifier||'';
+    const type=s.maneuver?.type||'';
+    const words={
+      'left':'به چپ بپیچ','right':'به راست بپیچ','slight left':'کمی به چپ متمایل شو',
+      'slight right':'کمی به راست متمایل شو','sharp left':'به‌شدت به چپ بپیچ',
+      'sharp right':'به‌شدت به راست بپیچ','uturn':'دور بزن','straight':'مستقیم ادامه بده'
+    };
+    if(type==='arrive')return 'به مقصد رسیدی';
+    if(type==='roundabout'||type==='rotary')return 'وارد میدان شو و خروجی مشخص‌شده را بگیر';
+    return words[mod] || (type==='depart'?'حرکت را آغاز کن':'مسیر را ادامه بده');
+  }
+  function speakText(text){
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';u.rate=1;
+    speechSynthesis.speak(u);
+  }
+  function speakCurrent(){
+    const steps=routes[selectedRoute]?.steps||[];
+    const s=steps[Math.min(stepIndex,steps.length-1)];
+    const text=stepInstruction(s);
+    $('navInstruction').textContent=text;
+    $('navSub').textContent=`مرحله ${Math.min(stepIndex+1,steps.length||1)} از ${steps.length||1}`;
+    $('driveInstruction').textContent=text;
+    renderTurnIcon(s);
+    $('driveStreet').textContent=s?.name && s.name!==text?s.name:($('to').value||'مقصد انتخاب‌شده');
+    $('driveTurnDistance').textContent=distanceToTurn>0?'تا مانور بعدی '+fmtDist(distanceToTurn):'راهنمای مسیر';
+    speakText(text);
+  }
   function startWatch(){
     if(!navigator.geolocation||watchId!==null)return;
     watchId=navigator.geolocation.watchPosition(pos=>{
       const c=pos.coords;
       // GPS کم‌دقت نباید مکان فعلی را جابه‌جا کند یا سرعت اشتباه نشان دهد.
       if(!Number.isFinite(c.accuracy)||c.accuracy>(gpsCfg.watchMaxAccuracyMeters ?? 60))return;
-      lastPosition=L.latLng(c.latitude,c.longitude);
+      const nextFix=L.latLng(c.latitude,c.longitude);
+      const priorFix=lastPosition;
+      lastPosition=nextFix;
       currentSpeed=Math.max(0,(c.speed||0)*3.6);
       $('speed').textContent=Math.round(currentSpeed);
+      $('driveSpeed').textContent=Math.round(currentSpeed);
+      if(Number.isFinite(c.heading) && c.heading>=0 && currentSpeed>1){
+        currentHeading=c.heading;
+      }else if(priorFix && currentSpeed>1){
+        const moved=distanceMeters(priorFix,nextFix);
+        if(moved>2)currentHeading=bearingBetween(priorFix,nextFix);
+      }
       if(navigating)updateNavigationProgress();
     },err=>{
       if(err&&err.code===1)toast('برای به‌روزرسانی مکان، اجازه Location را فعال کن');
@@ -411,21 +606,77 @@
     const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
     return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
   }
+  function bearingBetween(a,b){
+    const rad=x=>x*Math.PI/180,deg=x=>((x*180/Math.PI)+360)%360;
+    const p1=rad(a.lat),p2=rad(b.lat),dl=rad(b.lng-a.lng);
+    return deg(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl)));
+  }
+  function ensureNavMarker(ll){
+    if(!ll)return;
+    const markerIcon=L.divIcon({
+      className:'nava-user-arrow',
+      html:'<span class="arrow-halo"></span><span class="arrow-core"><svg viewBox="0 0 24 24"><path d="M12 2 20 21l-8-4-8 4 8-19Z"/></svg></span>',
+      iconSize:[46,46],iconAnchor:[23,23]
+    });
+    if(!navMarker)navMarker=L.marker(ll,{icon:markerIcon,interactive:false,zIndexOffset:2000}).addTo(map);
+    else navMarker.setLatLng(ll);
+    const arrow=navMarker.getElement()?.querySelector('.arrow-core');
+    if(arrow && currentSpeed>1)arrow.style.transform=`rotate(${currentHeading}deg)`;
+  }
   function updateNavigationProgress(){
     const route=routes[selectedRoute];if(!route?.coords?.length||!lastPosition)return;
-    let nearest=0,min=Infinity;
+    let nearest=0,min=Infinity,cumulative=0,totalGeometry=0,nearestAlong=0;
     for(let i=0;i<route.coords.length;i++){
       const c=route.coords[i],d=distanceMeters(lastPosition,{lat:c[0],lng:c[1]});
-      if(d<min){min=d;nearest=i}
+      if(i>0)totalGeometry+=distanceMeters(
+        {lat:route.coords[i-1][0],lng:route.coords[i-1][1]},
+        {lat:c[0],lng:c[1]}
+      );
+      if(d<min){min=d;nearest=i;nearestAlong=totalGeometry}
     }
-    routeProgress=route.coords.length>1?nearest/(route.coords.length-1):0;
+    routeProgress=totalGeometry>0?Math.max(0,Math.min(1,nearestAlong/totalGeometry)):0;
     const percent=Math.max(0,Math.min(100,Math.round(routeProgress*100)));
     $('navProgress').style.width=percent+'%';
     $('navPercent').textContent=percent.toLocaleString('fa-IR')+'٪';
     const remaining=Math.max(0,route.distance*(1-routeProgress));
     $('navRemaining').textContent='باقی‌مانده: '+fmtDist(remaining);
-    if(followPosition)map.panTo(lastPosition,{animate:true,duration:.45});
-    if(percent>=99&&min<45){$('navInstruction').textContent='به مقصد رسیدی';$('navSub').textContent='مسیر با موفقیت به پایان رسید';}
+    $('driveProgress').style.width=percent+'%';
+    $('drivePercent').textContent=percent.toLocaleString('fa-IR')+'٪';
+    $('driveRemaining').textContent='تا مقصد: '+fmtDist(remaining);
+    $('driveDistance').textContent=fmtDist(remaining);
+    const etaSeconds=currentSpeed>2?(remaining/(currentSpeed/3.6)):route.duration*(1-routeProgress);
+    $('driveEta').textContent=fmtTime(etaSeconds);
+    ensureNavMarker(lastPosition);
+    if(followPosition){
+      map.panTo(lastPosition,{animate:true,duration:.38});
+    }
+    const steps=route.steps||[];
+    if(steps.length){
+      const travelled=route.distance*routeProgress;
+      let cumulative=0,nextIndex=Math.min(stepIndex,steps.length-1),nextDistance=0;
+      for(let i=0;i<steps.length;i++){
+        cumulative+=Math.max(0,Number(steps[i].distance)||0);
+        if(i>0 && cumulative>=travelled+5){nextIndex=i;nextDistance=Math.max(0,cumulative-travelled);break}
+        if(i===steps.length-1){nextIndex=i;nextDistance=0}
+      }
+      stepIndex=nextIndex;distanceToTurn=nextDistance;
+      const instruction=stepInstruction(steps[stepIndex]);
+      $('driveInstruction').textContent=instruction;
+      renderTurnIcon(steps[stepIndex]);
+      $('navInstruction').textContent=instruction;
+      $('driveTurnDistance').textContent=nextDistance>0?'تا پیچ بعدی '+fmtDist(nextDistance):(percent>=99?'به مقصد رسیدی':'مسیر را ادامه بده');
+      $('driveStreet').textContent=steps[stepIndex]?.name||$('to').value||'مسیر انتخاب‌شده';
+      if(stepIndex!==lastAnnouncedStep && stepIndex>0){
+        lastAnnouncedStep=stepIndex;
+        if(nextDistance<(navCfg.announceWithinMeters ?? 250))speakText(instruction);
+      }
+    }
+    if(percent>=99&&min<45){
+      $('navInstruction').textContent='به مقصد رسیدی';
+      $('driveInstruction').textContent='به مقصد رسیدی';
+      $('driveTurnDistance').textContent='سفر با موفقیت به پایان رسید';
+      $('navSub').textContent='مسیر با موفقیت به پایان رسید';
+    }
   }
   $('followBtn').onclick=()=>{
     followPosition=!followPosition;
